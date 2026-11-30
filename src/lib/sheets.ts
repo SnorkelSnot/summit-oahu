@@ -9,6 +9,8 @@
  *   GOOGLE_SCRIPT_SECRET — the shared secret token
  */
 
+import { parseTakeHomeField } from "./takeHome";
+
 export type SheetBooking = {
   bookingId: string;
   date: string;
@@ -25,6 +27,14 @@ export type SheetBooking = {
   stripeSessionId: string;
   total: number;
   createdAt: string;
+  /**
+   * Take-home in USD from the sheet's "Take-home (USD)" column, once the
+   * booking web app sends it (optional; Nov 12, 2026). Absent = figure it
+   * with lib/takeHome.ts. Money — only ever sent out through the admin API.
+   */
+  takeHome?: number;
+  /** sheet column "Take-home note": "estimate" | "override" | "" (optional, Nov 12, 2026) */
+  takeHomeNote?: string;
 };
 
 function getScriptUrl(): string {
@@ -146,6 +156,7 @@ async function scriptPost(body: Record<string, any>): Promise<any> {
 }
 
 function normalizeBooking(raw: any): SheetBooking {
+  const takeHome = parseTakeHomeField(raw?.takeHome);
   return {
     bookingId: raw.bookingId || "",
     date: raw.date || "",
@@ -162,6 +173,8 @@ function normalizeBooking(raw: any): SheetBooking {
     stripeSessionId: raw.stripeSessionId || "",
     total: Number(raw.total) || 0,
     createdAt: raw.createdAt || "",
+    ...(takeHome !== undefined ? { takeHome } : {}),
+    ...(typeof raw?.takeHomeNote === "string" ? { takeHomeNote: raw.takeHomeNote.trim() } : {}),
   };
 }
 

@@ -63,6 +63,9 @@ export const SITE = {
   },
 } as const;
 
+/** Full-day length, one place: every full-day description below reads it. */
+export const FULL_DAY_DURATION = "about 8 hours";
+
 export const TOURS = {
   smallGroup: {
     id: "small-group",
@@ -71,7 +74,7 @@ export const TOURS = {
     priceUnit: "per person",
     groupSize: "1–13 guests",
     description:
-      "A full-day, small-group circle island tour of Oahu from Waikiki: Diamond Head (through the tunnel into the crater), Halona Blowhole and Eternity Beach, Makapuu Lookout, Byodo-In Temple, the windward coast, lunch at a Kahuku shrimp farm, the North Shore beaches, Haleiwa town and Dole Plantation. Hotel pickup in Waikiki from 6:15am; back in time for happy hour. Solo travelers and couples welcome — 1 to 13 guests.",
+      `A full-day, small-group circle island tour of Oahu from Waikiki: Diamond Head (through the tunnel into the crater), Halona Blowhole and Eternity Beach, Makapuu Lookout, Byodo-In Temple, the windward coast, lunch at a Kahuku shrimp farm, the North Shore beaches, Haleiwa town and Dole Plantation. Hotel pickup in Waikiki from 6:15am; ${FULL_DAY_DURATION}, back in time for happy hour. Solo travelers and couples welcome — 1 to 13 guests.`,
   },
   halfDay: {
     id: "half-day",
@@ -89,7 +92,7 @@ export const TOURS = {
     priceUnit: "per tour",
     groupSize: "1–4 guests",
     description:
-      "A private circle island tour of Oahu for up to four guests in a Mercedes-Benz GLC 300, on your schedule. Pickup in Waikiki, Ko Olina or Turtle Bay. Available in English or Turkish.",
+      `A private circle island tour of Oahu for up to four guests in a Mercedes-Benz GLC 300, on your schedule — ${FULL_DAY_DURATION}. Pickup in Waikiki, Ko Olina or Turtle Bay. Available in English or Turkish.`,
   },
   privateVan: {
     id: "private",
@@ -98,7 +101,7 @@ export const TOURS = {
     priceUnit: "per tour",
     groupSize: "up to 13 guests",
     description:
-      "A private circle island tour of Oahu for families and groups of up to 13 in a 14-passenger van, on your schedule. Pickup in Waikiki, Ko Olina or Turtle Bay. Available in English or Turkish.",
+      `A private circle island tour of Oahu for families and groups of up to 13 in a 14-passenger van, on your schedule — ${FULL_DAY_DURATION}. Pickup in Waikiki, Ko Olina or Turtle Bay. Available in English or Turkish.`,
   },
 } as const;
 

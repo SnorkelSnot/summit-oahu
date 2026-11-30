@@ -2,6 +2,7 @@ import { isPastBookingCutoff, CUTOFF_MESSAGE } from "./bookingCutoff";
 import {
   HALF_DAY_MAX_SEATS,
   SMALL_GROUP_MAX_SEATS,
+  VALID_TOUR_TYPES,
   type TourType,
 } from "./tours";
 import {
@@ -24,7 +25,10 @@ export type DayAvailability = {
   blocked: boolean; // manually blocked entirely
   /** Which MANUAL_BLOCK rows exist for the day ("ALL", "van", "mercedes") — for /admin. */
   blocks?: ("ALL" | "van" | "mercedes")[];
-  cutoffPassed?: boolean; // online booking window has closed for this date (see bookingCutoff.ts)
+  /** true once ANY tour's online window has closed for this date (admin display only). */
+  cutoffPassed?: boolean;
+  /** Per tour: online booking has closed (05:00 HST on the tour date for every tour today — see bookingCutoff.ts). */
+  cutoffByTour?: Record<TourType, boolean>;
   bookings: BookingRecord[];
   sheetsError?: boolean; // Sheets unreachable — day is failed CLOSED, show an honest "try again" message
 };
@@ -44,6 +48,9 @@ export type BookingRecord = {
   status: "pending" | "confirmed" | "cancelled";
   createdAt: string;
   total?: number;
+  /** from the sheet's "Take-home (USD)" column when the web app sends it — admin only */
+  takeHome?: number;
+  takeHomeNote?: string;
 };
 
 const MAX_VAN_SEATS = SMALL_GROUP_MAX_SEATS;
@@ -63,7 +70,8 @@ const MAX_VAN_SEATS = SMALL_GROUP_MAX_SEATS;
  */
 export function computeDayFromRows(
   date: string,
-  rows: SheetBooking[]
+  rows: SheetBooking[],
+  nowMs: number = Date.now()
 ): DayAvailability & { mercedesBooked: boolean } {
   let blocked = false;
   let vanBlocked = false;
@@ -73,7 +81,6 @@ export function computeDayFromRows(
   let vanSeatsTaken = 0;
   let halfDaySeatsTaken = 0;
   let privateMercedes = false;
-  let confirmedBookings = 0;
   const bookings: BookingRecord[] = [];
   const blocks: ("ALL" | "van" | "mercedes")[] = [];
 
@@ -86,8 +93,6 @@ export function computeDayFromRows(
       continue;
     }
     if (r.status !== "CONFIRMED" && r.status !== "PENDING") continue;
-
-    if (r.status === "CONFIRMED") confirmedBookings++;
 
     if (r.tourType === "private") {
       privateBooked = true;
@@ -120,6 +125,8 @@ export function computeDayFromRows(
       status: r.status === "PENDING" ? "pending" : "confirmed",
       createdAt: r.createdAt,
       total: r.total,
+      ...(r.takeHome !== undefined ? { takeHome: r.takeHome } : {}),
+      ...(r.takeHomeNote !== undefined ? { takeHomeNote: r.takeHomeNote } : {}),
     });
   }
 
@@ -131,10 +138,11 @@ export function computeDayFromRows(
   if (privateMercedes || mercedesBlocked || blocked)
     halfDaySeatsTaken = HALF_DAY_MAX_SEATS;
 
-  // BOOKING CUTOFF — a day with no confirmed bookings closes earlier than one
-  // already running, because only the empty day risks us sleeping through a
-  // pickup. See src/lib/bookingCutoff.ts for the reasoning.
-  const cutoffPassed = isPastBookingCutoff(date, confirmedBookings > 0);
+  // BOOKING CUTOFF — 05:00 HST on the tour date, every tour, empty or running
+  // day alike. See src/lib/bookingCutoff.ts.
+  const cutoffByTour = {} as Record<TourType, boolean>;
+  for (const t of VALID_TOUR_TYPES) cutoffByTour[t] = isPastBookingCutoff(date, t, nowMs);
+  const cutoffPassed = VALID_TOUR_TYPES.some((t) => cutoffByTour[t]);
 
   // cutoffPassed is a PURE FLAG. Deliberately does NOT fake seat counts or
   // booked flags: those must keep reporting real occupancy so /admin stays
@@ -152,6 +160,7 @@ export function computeDayFromRows(
     blocked,
     blocks,
     cutoffPassed,
+    cutoffByTour,
     bookings,
   };
 }
@@ -288,7 +297,8 @@ export function judgeDay(
 
   // Cutoff is checked before `blocked` so the guest gets the useful message
   // (call us) rather than a flat "not available".
-  if (day.cutoffPassed && !day.blocked && !opts?.ignoreCutoff) {
+  const tourCutoff = day.cutoffByTour ? (day.cutoffByTour[tourType] ?? true) : day.cutoffPassed;
+  if (tourCutoff && !day.blocked && !opts?.ignoreCutoff) {
     return { available: false, cutoffPassed: true, reason: CUTOFF_MESSAGE };
   }
 

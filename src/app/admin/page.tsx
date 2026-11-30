@@ -32,6 +32,8 @@ export default function AdminPage() {
   const [refreshing, setRefreshing] = useState(false);
   // Calendar (seats, blocks, guests) or Numbers (Nehir's month sheet) — Nov 12, 2026
   const [view, setView] = useState<"calendar" | "numbers">("calendar");
+  // true when the last fetch failed or the server could not read the sheet
+  const [loadError, setLoadError] = useState(false);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
   // the switch the user just flipped, shown in its new position while it saves
@@ -57,13 +59,15 @@ export default function AdminPage() {
         setAuthError("Incorrect password");
         return;
       }
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      setLoadError(!res.ok || !Array.isArray(data.days) || data.days.some((d: any) => d?.sheetsError));
       setDays(data.days || []);
       // Keep the open day panel in step with fresh data (e.g. after a block).
       setSelectedDay((prev) =>
         prev ? (data.days || []).find((d: DayData) => d.date === prev.date) || prev : prev
       );
     } catch {
+      setLoadError(true);
       setDays([]);
     }
   }, [currentMonth, password]);
@@ -316,6 +320,7 @@ export default function AdminPage() {
             days={days}
             monthName={monthName}
             loading={refreshing}
+            error={loadError}
             onPrev={() =>
               setCurrentMonth((prev) =>
                 prev.month === 0 ? { year: prev.year - 1, month: 11 } : { ...prev, month: prev.month - 1 }

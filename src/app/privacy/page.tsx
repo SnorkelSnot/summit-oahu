@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import { SITE } from "@/lib/site";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/privacy",
   title: "Privacy Policy",
-  alternates: { canonical: "/privacy" },
   description:
     "How Summit Oahu LLC collects, uses, and protects your personal information.",
-};
+});
 
 const sections: LegalSection[] = [
   {
@@ -19,7 +20,7 @@ const sections: LegalSection[] = [
   {
     heading: "1. Who we are",
     paragraphs: [
-      "Summit O'ahu LLC, a Hawaii limited liability company based in Honolulu, O'ahu (\"Summit O'ahu,\" \"we,\" \"us\"). You can reach us any time at summitoahu@gmail.com or 808.203.4103.",
+      "Summit Oahu LLC, a Hawaii limited liability company based in Honolulu, Oahu (\"Summit Oahu,\" \"we,\" \"us\"). You can reach us any time at summitoahu@gmail.com or 808.203.4103.",
     ],
   },
   {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getMonthAvailability } from "@/lib/availability";
 import { isAdmin } from "@/lib/adminAuth";
+import { figureTakeHome } from "@/lib/takeHome";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -42,7 +43,24 @@ export async function GET(request: NextRequest) {
           blocked: d.blocked,
           blocks: d.blocks || [],
           cutoffPassed: d.cutoffPassed ?? false,
-          bookings: d.bookings,
+          // true when the Bookings sheet could not be read (the day is failed CLOSED)
+          sheetsError: d.sheetsError ?? false,
+          // Each booking carries its take-home for the Numbers tab, figured HERE on
+          // the server (Nov 12, 2026) so the rates never ship in page JavaScript.
+          bookings: d.bookings.map((b) => {
+            const t = figureTakeHome(b, d.date);
+            return {
+              ...b,
+              money: {
+                channel: t.channel,
+                short: t.short,
+                guests: t.guests,
+                cents: t.cents,
+                estimate: t.estimate,
+                counted: t.counted,
+              },
+            };
+          }),
         })),
       },
       { headers: { "Cache-Control": "no-store" } }

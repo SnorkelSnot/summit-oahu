@@ -22,7 +22,7 @@ export default function Experience() {
       icon: "\ud83c\uddf9\ud83c\uddf7",
       title: "T\u00fcrk\u00e7e Tur Rehberi",
       description:
-        "The only Turkish-speaking guided circle island tour on O\u2018ahu. Experience the island with expert commentary in Turkish \u2014 ho\u015f geldiniz!",
+        "As far as we know, the only Turkish-speaking guided circle island tour on O\u2018ahu. Experience the island with expert commentary in Turkish \u2014 ho\u015f geldiniz!",
     },
     {
       icon: "\ud83d\udc9b",

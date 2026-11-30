@@ -156,7 +156,6 @@ function trip(
     url: `${SITE.url}${x.page}`,
     image: x.images.map(img),
     touristType: ["Sightseeing", "Solo travelers", "Couples", "Families"],
-    availableLanguage: languages,
     provider: { "@id": BUSINESS_ID },
     tripOrigin: x.origins.map(place),
     ...(x.departureTime ? { departureTime: x.departureTime } : {}),
@@ -195,7 +194,7 @@ export const TRIPS = {
   smallGroup: () =>
     trip(TOURS.smallGroup, ["en"], {
       slug: "small-group",
-      page: "/",
+      page: "/circle-island-tour",
       images: ["tour-smallgroup.jpg", "stop-byodoin.jpg", "stop-halona-blowhole.jpg", "stop-northshore.jpg", "stop-diamondhead.jpg"],
       origins: [WAIKIKI],
       departureTime: "06:15:00-10:00",

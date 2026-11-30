@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/terms",
   title: "Terms of Service",
-  alternates: { canonical: "/terms" },
   description:
     "The terms that govern booking and taking a tour with Summit Oahu LLC.",
-};
+});
 
 const sections: LegalSection[] = [
   {
     heading: "1. These terms",
     paragraphs: [
-      "These Terms of Service govern your use of summitoahu.com and any tour you book with Summit O'ahu LLC, a Hawaii limited liability company (\"Summit O'ahu,\" \"we,\" \"us\"). By booking a tour you agree to these Terms, to our Cancellation Policy, and to our Liability Waiver, which together form the agreement between us.",
+      "These Terms of Service govern your use of summitoahu.com and any tour you book with Summit Oahu LLC, a Hawaii limited liability company (\"Summit Oahu,\" \"we,\" \"us\"). By booking a tour you agree to these Terms, to our Cancellation Policy, and to our Liability Waiver, which together form the agreement between us.",
     ],
   },
   {
@@ -62,7 +63,7 @@ const sections: LegalSection[] = [
   {
     heading: "8. Liability",
     paragraphs: [
-      "Your participation is governed by our Liability Waiver, which you accept at booking. Consistent with Hawaii Revised Statutes § 663-1.54, nothing in these Terms or in that Waiver purports to release Summit O'ahu from liability for damages resulting from our own negligent acts or omissions. The Waiver applies to the inherent risks of the activity, which are fully disclosed to you before you book.",
+      "Your participation is governed by our Liability Waiver, which you accept at booking. Consistent with Hawaii Revised Statutes § 663-1.54, nothing in these Terms or in that Waiver purports to release Summit Oahu from liability for damages resulting from our own negligent acts or omissions. The Waiver applies to the inherent risks of the activity, which are fully disclosed to you before you book.",
       "To the fullest extent permitted by law, we are not liable for indirect or consequential losses — such as missed flights, missed connections, or other travel costs — arising out of a delay, an itinerary change, or a cancelled tour. We strongly recommend travel insurance.",
     ],
   },
@@ -103,7 +104,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      subtitle="The agreement between you and Summit O'ahu when you book a tour."
+      subtitle="The agreement between you and Summit Oahu when you book a tour."
       effective="July 13, 2026"
       sections={sections}
     />

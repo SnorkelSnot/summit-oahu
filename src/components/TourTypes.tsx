@@ -29,7 +29,7 @@ const tours = [
     ],
     cta: "Book Your Seat",
     highlight: true,
-    itineraryHref: "/#journey",
+    itineraryHref: "/circle-island-tour",
   },
   {
     id: "half-day",

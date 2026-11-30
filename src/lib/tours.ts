@@ -19,14 +19,19 @@
  */
 export type TourType = "private" | "small-group" | "half-day";
 
+// Tour start times live in lib/bookingCutoff.ts (TOUR_START) — one source of truth.
+import { TOUR_START, clockLabel } from "./bookingCutoff";
+export { TOUR_START };
+
 export const SMALL_GROUP_PRICE = 149; // per person
 export const SMALL_GROUP_MAX_SEATS = 13;
+export const SMALL_GROUP_PICKUP_FROM = "6:15am"; // hotel pickups begin; see faq.ts
 
 // $179 is Trey's working figure (Oct 13, 2026) — NOT YET IN THE TARIFF.
 export const HALF_DAY_PRICE = 179; // per person
 export const HALF_DAY_MAX_SEATS = 3;
 export const HALF_DAY_NAME = "Half-Day Island Tour";
-export const HALF_DAY_PICKUP = "7:45am";
+export const HALF_DAY_PICKUP = clockLabel(TOUR_START["half-day"]); // "7:45am"
 export const HALF_DAY_RETURN = "12:00–12:30pm";
 
 export const PRIVATE_MERCEDES_PRICE = 1299;

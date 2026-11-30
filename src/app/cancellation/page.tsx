@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import LegalPage, { type LegalSection } from "@/components/LegalPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/cancellation",
   title: "Cancellation Policy",
-  alternates: { canonical: "/cancellation" },
   description:
     "Summit Oahu cancellation and refund policy for small group, half-day and private tours.",
-};
+});
 
 const sections: LegalSection[] = [
   {
@@ -48,7 +49,7 @@ const sections: LegalSection[] = [
   {
     heading: "If we cancel",
     paragraphs: [
-      "If Summit O'ahu cancels your tour for any reason — severe weather, a mechanical problem, guide illness, or anything else — you choose: a full refund of everything you paid, including all fees, or a free reschedule to any available date. No deductions, no fine print.",
+      "If Summit Oahu cancels your tour for any reason — severe weather, a mechanical problem, guide illness, or anything else — you choose: a full refund of everything you paid, including all fees, or a free reschedule to any available date. No deductions, no fine print.",
     ],
   },
   {
@@ -69,7 +70,7 @@ const sections: LegalSection[] = [
   {
     heading: "Late arrivals and no-shows",
     paragraphs: [
-      "Our small group tour departs Waikīkī at 6:15am and runs a full circle of the island on a tight schedule with other guests aboard. We will wait 10 minutes past your scheduled pickup time. After that we have to go, and the booking is treated as a no-show: no refund.",
+      "Our small group tour begins hotel pickups in Waikīkī at 6:15am and runs a full circle of the island on a tight schedule with other guests aboard. We will wait 10 minutes past your scheduled pickup time. After that we have to go, and the booking is treated as a no-show: no refund.",
       "Please be in your hotel lobby, ready to go, a few minutes early. If you're running late or can't find us, call 808.203.4103 immediately — if we know you're coming, we'll do what we can.",
     ],
   },

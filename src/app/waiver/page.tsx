@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/pageMeta";
 import LegalPage from "@/components/LegalPage";
 import {
   WAIVER_TITLE,
@@ -7,12 +8,12 @@ import {
   WAIVER_EFFECTIVE_DATE,
 } from "@/lib/waiver";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
+  path: "/waiver",
   title: "Liability Waiver",
-  alternates: { canonical: "/waiver" },
   description:
     "Summit Oahu LLC Release, Waiver of Liability, and Assumption of Risk Agreement.",
-};
+});
 
 export default function WaiverPage() {
   return (

@@ -89,13 +89,18 @@ export default function Footer({ hideCta = false }: { hideCta?: boolean }) {
                 </Link>
               </li>
               <li>
-                <Link href="/book?tour=small-group" className="text-sand-400/70 hover:text-gold-400 text-sm transition-colors">
+                <Link href="/circle-island-tour" className="text-sand-400/70 hover:text-gold-400 text-sm transition-colors">
                   Small Group Tour
                 </Link>
               </li>
               <li>
                 <Link href="/half-day-itinerary" className="text-sand-400/70 hover:text-gold-400 text-sm transition-colors">
                   Half-Day Tour
+                </Link>
+              </li>
+              <li>
+                <Link href="/pickup-locations" className="text-sand-400/70 hover:text-gold-400 text-sm transition-colors">
+                  Pickup Locations
                 </Link>
               </li>
             </ul>
@@ -119,6 +124,11 @@ export default function Footer({ hideCta = false }: { hideCta?: boolean }) {
               </li>
               <li className="text-sand-400/70 text-sm">
                 Honolulu, O&apos;ahu, HI
+              </li>
+              <li>
+                <Link href="/about" className="text-sand-400/70 hover:text-gold-400 text-sm transition-colors">
+                  About Us
+                </Link>
               </li>
             </ul>
           </div>

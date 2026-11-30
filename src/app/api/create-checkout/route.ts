@@ -37,7 +37,7 @@ async function getOahuGetTaxRateId(): Promise<string> {
     country: "US",
     state: "HI",
     description:
-      "Hawaiʻi General Excise Tax, Oʻahu rate — separately stated per Tariff No. 1",
+      "Hawaii General Excise Tax, Oahu rate",
     metadata: { [GET_METADATA_KEY]: "yes" },
   });
   cachedGetTaxRateId = created.id;

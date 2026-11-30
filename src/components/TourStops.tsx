@@ -562,6 +562,10 @@ export default function TourStops({
 }) {
   const isPrivate = variant === "private";
   const isHalf = variant === "half-day";
+  // The home page's H1 lives in Hero; the private and half-day pages have no
+  // Hero, so this heading is their one H1. Same classes either way, so nothing
+  // changes visually.
+  const Heading = isPrivate || isHalf ? "h1" : "h2";
   const stops = isHalf ? HALF_STOPS : FULL_STOPS;
 
   // Number real stops only — cruises are woven into the flow, unnumbered.
@@ -751,13 +755,13 @@ export default function TourStops({
                 ? "The Half-Day Route"
                 : "The Circle Island Route"}
           </span>
-          <h2 className="heading-lg text-sand-50 mt-3 mb-5">
+          <Heading className="heading-lg text-sand-50 mt-3 mb-5">
             {isPrivate
               ? "Your Journey, Your Way"
               : isHalf
                 ? "Coast, Cliffs & Back by Lunch"
                 : "Your Journey Around O'ahu"}
-          </h2>
+          </Heading>
           <p className="body-lg text-sand-300/80 max-w-2xl mx-auto">
             {isHalf ? (
               <>

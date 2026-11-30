@@ -3,13 +3,19 @@ import Navbar from "@/components/Navbar";
 import BookingForm from "@/components/BookingForm";
 import Footer from "@/components/Footer";
 import Image from "next/image";
+import { pageMeta } from "@/lib/pageMeta";
+import {
+  PRIVATE_MERCEDES_PRICE,
+  PRIVATE_VAN_PRICE,
+  SMALL_GROUP_MAX_SEATS,
+  SMALL_GROUP_PRICE,
+} from "@/lib/tours";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/book",
   title: "Book an Oahu Circle Island Tour",
-  description:
-    "Book the Summit Oahu circle island tour online with live availability: small group $149 per person (1–13 guests), private Mercedes $1,299, private van $2,199. Waikiki hotel pickup.",
-  alternates: { canonical: "/book" },
-};
+  description: `Book the Summit Oahu circle island tour online with live availability: small group $${SMALL_GROUP_PRICE} per person (1–${SMALL_GROUP_MAX_SEATS} guests), private Mercedes $${PRIVATE_MERCEDES_PRICE.toLocaleString("en-US")}, private van $${PRIVATE_VAN_PRICE.toLocaleString("en-US")}. Waikiki hotel pickup.`,
+});
 
 export default function BookPage({
   searchParams,

@@ -75,6 +75,20 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How do I book?",
-    a: "Book online at summitoahu.com/book, which shows live seat availability, or call or text 808.203.4103. Online booking stays open into the early morning of the tour; for a truly last-minute seat, call or text.",
+    a: "Book online at summitoahu.com/book, which shows live seat availability, or call or text 808.203.4103. Online booking closes at 5:00am on the morning of the tour. After that, call or text 808.203.4103 and we'll do our best to get you on.",
   },
 ];
+
+/**
+ * The FAQ whose question starts with `startsWith`. Pages that quote an answer
+ * (circle-island, pickup, about, Turkish guide) read it from here so the words
+ * live in ONE place. Throws at build time if the question is renamed, so a
+ * page can never silently lose its source.
+ */
+export function faqEntry(startsWith: string): Faq {
+  const f = FAQS.find((x) => x.q.startsWith(startsWith));
+  if (!f) throw new Error(`faqEntry: no FAQ starts with "${startsWith}"`);
+  return f;
+}
+
+export const faqAnswer = (startsWith: string): string => faqEntry(startsWith).a;

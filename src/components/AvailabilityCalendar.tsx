@@ -139,10 +139,11 @@ export default function AvailabilityCalendar({
   //
   // THERE IS DELIBERATELY NO MINIMUM LEAD TIME IN THIS FILE. How late a future
   // date stays sellable is decided by the booking cutoff, computed server-side
-  // and delivered as `cutoffPassed` (see src/lib/bookingCutoff.ts): an empty day
-  // closes 8h before the 06:15 pickup, a day already running stays open until
-  // pickups begin. A lead-time rule here runs BEFORE that check in
-  // getDayStatus() and silently overrides it.
+  // and delivered as the "cutoff" day status (see src/lib/bookingCutoff.ts):
+  // online booking closes at 05:00 HST on the morning of the tour, for every
+  // tour, empty or running day alike. A
+  // lead-time rule here runs BEFORE that check in getDayStatus() and silently
+  // overrides it.
   //
   // A hardcoded `minDate = today + 2 days` lived here until Aug 2026. It made
   // tomorrow permanently unbookable, and because every date the cutoff governs
@@ -301,12 +302,11 @@ export default function AvailabilityCalendar({
       {!notReady &&
         availability.some((d) => d.status === "cutoff" && d.date >= todayStr) && (
           <div className="mt-4 rounded-lg bg-gold-50 border border-gold-200 px-4 py-3 text-sm text-gold-800">
-            <strong className="font-semibold">Looking for a last-minute seat?</strong>{" "}
-            Online booking closes early on the morning of the tour. Call or text{" "}
+            Online booking closes at 5:00am on the morning of the tour. Call or text{" "}
             <a href="tel:+18082034103" className="underline font-semibold whitespace-nowrap">
               808.203.4103
             </a>{" "}
-            — if we can make it work, we will.
+            and we&apos;ll do our best to get you on.
           </div>
         )}
 

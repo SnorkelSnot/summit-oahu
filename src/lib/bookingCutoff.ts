@@ -1,110 +1,84 @@
 /**
  * BOOKING CUTOFF POLICY
  * ---------------------
- * Problem this solves: a booking that lands overnight on a day with NO other
- * bookings is the only booking that can actually cost us a guest. Zero booked
- * means no alarm set; if a reservation arrives at 3am for a 6:15am pickup we
- * are asleep and the guest is standing in a lobby.
+ * Online booking for a tour date closes at 05:00 HST ON THE MORNING OF THAT
+ * DATE, for every tour type, on empty and running days alike. This was the
+ * owner's decision on Nov 12, 2026: 5:00 AM on every channel.
  *
- * A booking arriving overnight on a day that is ALREADY running is a non-issue
- * (decided by Trey, Aug 2026): we are awake either way, and re-sequencing a
- * Waikīkī pickup route at that hour takes seconds with no traffic. So the rule
- * is conditional on whether the day is already active, not a flat lead time.
+ * The wake-up risk (a booking landing overnight on a day with nothing else
+ * booked, while we are asleep) is covered by the overnight Telegram alarm in
+ * Summit Channel Sync (alarm.gs), which also covers the OTAs. IF THAT ALARM IS
+ * EVER REMOVED, AN EARLIER EMPTY-DAY RULE MUST COME BACK here in the same change.
  *
- *   Day with ZERO confirmed bookings → closes at EMPTY_DAY_CLOSE_HOUR:MINUTE local
- *   Day already running              → stays open until pickups actually begin
+ * This is deliberately stateless: derived from the clock on every request, so
+ * there is no scheduled job that can silently fail to fire and leave a day open.
+ * Honolulu time is computed with explicit UTC-10 arithmetic (Hawaii has no DST),
+ * never the server's time zone. A malformed date fails CLOSED.
  *
- * This is deliberately stateless: it is derived from the clock on every
- * request, so there is no scheduled job that can silently fail to fire and
- * leave the day open. If the code runs at all, the rule holds.
+ * `cutoffPassed` is a PURE FLAG (see availability.ts): it never fakes seat counts.
+ * It is enforced in the availability calculation, the calendar ("cutoff" state)
+ * and /api/create-checkout. The Stripe webhook passes ignoreCutoff for a guest
+ * who was already in checkout.
  *
- * AUG 28, 2026 — THE EMPTY-DAY WINDOW WAS CUT FROM 8 HOURS TO 1.
- * The 8-hour rule only ever protected the website. Viator and GetYourGuide
- * sell on their own cutoffs, and both are now set to one hour, so a 3am OTA
- * booking on an empty day already lands and always did. Holding the website to
- * 22:15 did not prevent that morning — it just meant Summit refused the direct
- * booking (0% commission) while still accepting the OTA one (25–30%).
- *
- * So the wake-up risk this file was written to manage is NOT solved here any
- * more. It has moved to a notification that has to actually wake someone up
- * for an overnight booking on an otherwise empty day. Until that exists,
- * accepting a 5am booking is a deliberate, uncovered risk. If that alarm is
- * ever removed, raise this constant back to 8 in the same change.
- *
- * NOTE: this does not reject the guest, it routes them to the phone. Trey can
- * still take a late booking by hand when he is awake and wants it — which is
- * exactly the standby-fare case worth keeping.
+ * It does not reject the guest; it routes them to the phone. Trey can still take
+ * a late booking by hand when he is awake and wants it.
  */
 
-// Hawaiʻi does not observe daylight saving. HST is always UTC-10, year round.
+import type { TourType } from "./tours";
+
+// ===== THE CONSTANTS ========================================================
+/** THE RULE: online booking closes at this Honolulu clock time on the tour date. */
+export const ONLINE_CUTOFF = "05:00";
+
+/**
+ * Tour start, Honolulu wall clock "HH:MM". The single source for start times
+ * (tours.ts derives HALF_DAY_PICKUP from it). The cutoff does NOT depend on it.
+ */
+export const TOUR_START: Record<TourType, string> = {
+  "small-group": "06:30", // hotel pickups begin 06:15
+  "half-day": "07:45",
+  private: "08:00",
+};
+// ============================================================================
+
+// Hawaii does not observe daylight saving. HST is always UTC-10, year round.
 const HST_UTC_OFFSET_HOURS = -10;
 
-/** First hotel pickup, local Honolulu time. Tours depart Waikīkī ~06:45. */
-export const FIRST_PICKUP_HOUR = 6;
-export const FIRST_PICKUP_MINUTE = 15;
+/** "07:45" -> "7:45am" */
+export function clockLabel(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")}${h < 12 ? "am" : "pm"}`;
+}
 
-/**
- * When an EMPTY day stops selling — an ABSOLUTE Honolulu clock time, not a lead
- * time off pickup.
- *
- * 04:20 HST as of Sep 2026 (Trey). Previously expressed as a lead time:
- * EMPTY_DAY_LEAD_HOURS 1 (closing 05:15) from Aug 29, and 8 (closing 22:15 the
- * night before) before that.
- *
- * WHY AN ABSOLUTE TIME AND NOT A LEAD OFFSET. The thing this rule protects is a
- * human being awake to see a booking land. That is a wall-clock concern, not a
- * relationship to when the van leaves. Expressed as a lead time, 04:20 is an
- * awkward 1h55m — and worse, if FIRST_PICKUP ever moved to 07:00 the close would
- * silently drift to 05:05, changing the one thing the rule exists to pin down.
- * As an absolute time it stays where it was put.
- */
-export const EMPTY_DAY_CLOSE_HOUR = 4;
-export const EMPTY_DAY_CLOSE_MINUTE = 20;
-
-/** Hours before first pickup that an ALREADY-RUNNING day stops selling. 0 → open until pickups start (06:15). */
-export const ACTIVE_DAY_LEAD_HOURS = 0;
-
-/** Epoch ms of a Honolulu local wall-clock time on a YYYY-MM-DD date. */
+/** Epoch ms of a Honolulu local wall-clock time on a YYYY-MM-DD date; NaN if malformed. */
 export function honoluluUtcMs(dateStr: string, hour: number, minute: number): number {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  if (!y || !m || !d) return NaN;
-  // Hawaiʻi is UTC-10 year round with no DST, so local 04:20 is 14:20 UTC on the
-  // same calendar day and the arithmetic never needs a timezone library.
-  return Date.UTC(y, m - 1, d, hour - HST_UTC_OFFSET_HOURS, minute, 0, 0);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr ?? ""));
+  if (!m) return NaN;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const probe = new Date(Date.UTC(y, mo - 1, d));
+  if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return NaN;
+  // Local 05:00 HST is 15:00 UTC on the same calendar day; no timezone library needed.
+  return Date.UTC(y, mo - 1, d, hour - HST_UTC_OFFSET_HOURS, minute, 0, 0);
 }
 
-/** Epoch ms of the first pickup on a YYYY-MM-DD date, interpreted in Honolulu time. */
-export function firstPickupUtcMs(dateStr: string): number {
-  return honoluluUtcMs(dateStr, FIRST_PICKUP_HOUR, FIRST_PICKUP_MINUTE);
-}
-
-/** Epoch ms at which this date stops being bookable online. */
-export function bookingCutoffUtcMs(dateStr: string, dayHasActiveBooking: boolean): number {
-  // A day that is ALREADY RUNNING keeps selling until pickups begin: we are awake
-  // either way, and re-sequencing a Waikīkī route at that hour costs seconds.
-  if (dayHasActiveBooking) {
-    return firstPickupUtcMs(dateStr) - ACTIVE_DAY_LEAD_HOURS * 3600_000;
-  }
-  // An EMPTY day closes at a fixed local time, because the constraint is being
-  // awake, not the distance from pickup.
-  return honoluluUtcMs(dateStr, EMPTY_DAY_CLOSE_HOUR, EMPTY_DAY_CLOSE_MINUTE);
+/** Epoch ms at which this date stops being bookable online (same for every tour); NaN if unknown. */
+export function bookingCutoffUtcMs(dateStr: string, tourType?: TourType): number {
+  if (tourType !== undefined && !(tourType in TOUR_START)) return NaN;
+  const [h, m] = ONLINE_CUTOFF.split(":").map(Number);
+  return honoluluUtcMs(dateStr, h, m);
 }
 
 /**
- * True when online booking has closed for this date.
- * `dayHasActiveBooking` should count CONFIRMED passenger bookings only — a lone
- * unresolved PENDING (a webhook race loser) must not hold the door open all night.
+ * True when online booking has closed for this date. Malformed date or unknown
+ * tour → true (fail closed: the guest is sent to the phone, never sold a seat
+ * the rule can't vouch for).
  */
-export function isPastBookingCutoff(
-  dateStr: string,
-  dayHasActiveBooking: boolean,
-  nowMs: number = Date.now()
-): boolean {
-  const cutoff = bookingCutoffUtcMs(dateStr, dayHasActiveBooking);
-  if (Number.isNaN(cutoff)) return false;
+export function isPastBookingCutoff(dateStr: string, tourType?: TourType, nowMs: number = Date.now()): boolean {
+  const cutoff = bookingCutoffUtcMs(dateStr, tourType);
+  if (Number.isNaN(cutoff)) return true;
   return nowMs >= cutoff;
 }
 
 /** Guest-facing explanation. Deliberately an invitation to call, not a refusal. */
 export const CUTOFF_MESSAGE =
-  "Online booking has closed for this date. For last-minute seats, call or text 808.203.4103 — if we can make it work, we will.";
+  "Online booking closes at 5:00am on the morning of the tour. Call or text 808.203.4103 and we'll do our best to get you on.";

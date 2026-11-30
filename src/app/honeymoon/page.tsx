@@ -200,7 +200,7 @@ export default function HoneymoonPage() {
             <span className="text-gold-400">T&uuml;rk&ccedil;e Deneyimler</span>
           </h1>
           <p className="text-sand-200/80 text-lg md:text-xl max-w-2xl mx-auto mt-4 leading-relaxed">
-            O&apos;ahu adasında T&uuml;rk&ccedil;e rehberli tek ada turu &mdash;
+            O&apos;ahu adasında T&uuml;rk&ccedil;e rehberli ada turu &mdash;
             ve havalimanından havalimanına eksiksiz balayı paketimiz. Adayı
             kendi dilinizde keşfedin. Hoş geldiniz!
           </p>
@@ -305,7 +305,7 @@ export default function HoneymoonPage() {
               {
                 icon: "M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129",
                 title: "T&uuml;rk&ccedil;e Konuşan Rehber",
-                desc: "O&apos;ahu&apos;daki tek T&uuml;rk&ccedil;e rehberli tur deneyimi. Tropikal cenneti keşfederken kendinizi evinizde hissedin.",
+                desc: "Bildiğimiz kadarıyla, O&apos;ahu&apos;daki tek T&uuml;rk&ccedil;e rehberli tur deneyimi. Tropikal cenneti keşfederken kendinizi evinizde hissedin.",
               },
             ].map((item, i) => (
               <div

@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import TourStops from "@/components/TourStops";
 import Footer from "@/components/Footer";
 import Link from "next/link";
+import { pageMeta } from "@/lib/pageMeta";
 import JsonLd, { TRIPS, pageToursSchema } from "@/components/JsonLd";
 import {
   HALF_DAY_MAX_SEATS,
@@ -10,11 +11,11 @@ import {
   HALF_DAY_RETURN,
 } from "@/lib/tours";
 
-export const metadata = {
+export const metadata = pageMeta({
+  path: "/half-day-itinerary",
   title: "Half-Day Oahu Tour from Waikiki — Diamond Head, Windward Coast & Pali Lookout",
-  alternates: { canonical: "/half-day-itinerary" },
   description: `A morning tour of Oahu's southeast coast and windward side from Waikiki: Diamond Head, Leonard's Malasadas, Halona Blowhole, Makapuu, Waimanalo, a Kualoa macadamia nut farm and the Pali Lookout. $${HALF_DAY_PRICE} per person, up to ${HALF_DAY_MAX_SEATS} guests, ${HALF_DAY_PICKUP} pickup, back by 12:30pm.`,
-};
+});
 
 export default function HalfDayItineraryPage() {
   return (
