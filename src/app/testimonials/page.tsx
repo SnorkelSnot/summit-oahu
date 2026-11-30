@@ -114,20 +114,35 @@ export default function TestimonialsPage() {
         <div className="flex items-center justify-center mb-4">
           <Stars size="w-6 h-6" />
         </div>
+        {/* Order matters (Trey, Nov 30, 2026): Summit's own Google reviews come
+            first with their own intro; the older reviews from other companies
+            get their own heading below, so neither intro seems to describe
+            the other set. */}
         <p className="body-lg text-lava-600">
-          Our guides Trey and Nikki have earned five-star review after
-          five-star review on TripAdvisor and Viator. Here&apos;s what guests
-          say about a day around O&apos;ahu with them.
-        </p>
-        <p className="text-xs text-lava-400 mt-4 italic">
-          Many of these reviews were written about Trey and Nikki while they
-          guided for other tour companies prior to founding Summit O&apos;ahu.
-          They&apos;re shared here because the guide — not the company — is who
-          guests are raving about. Nikki guided under her given name, Nehir,
-          so you&apos;ll see that name in many of the reviews below.
+          Reviews from guests on Summit O&apos;ahu&apos;s own tours, straight
+          from our Google listing.
         </p>
         <GoogleReviews />
         <ReviewPlatforms />
+      </div>
+
+      {/* Reviews from before Summit */}
+      <div className="max-w-3xl mx-auto px-6 pt-16 text-center">
+        <span className="label-sm text-gold-600">Before Summit O&apos;ahu</span>
+        <h2 className="font-display text-2xl md:text-3xl font-semibold text-palm-900 mt-2">
+          From the Tours Trey &amp; Nikki Guided Before
+        </h2>
+        <p className="body-lg text-lava-600 mt-4">
+          Before founding Summit O&apos;ahu, Trey and Nikki guided for other
+          tour companies and earned five-star review after five-star review on
+          TripAdvisor and Viator. Those are the reviews below. They&apos;re
+          shared here because the guide, not the company, is who guests were
+          raving about.
+        </p>
+        <p className="text-xs text-lava-400 mt-4 italic">
+          Nikki guided under her given name, Nehir, so you&apos;ll see that name
+          in many of these reviews.
+        </p>
       </div>
 
       {/* Filter + Leave a review */}
