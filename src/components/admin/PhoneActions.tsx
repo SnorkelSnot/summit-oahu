@@ -142,13 +142,13 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new File([bytes], "HHV-pickup-Grand-Islander-bus-depot.jpg", { type: "image/jpeg" });
   }
-  // Message + map in one go, through the phone's share sheet (pick Messages or
-  // WhatsApp, then the guest). The text is also copied, because some apps drop
-  // the text when a photo comes along.
+  // Message + map in one go, through the phone's share sheet. iOS never lets a
+  // page fill in the share sheet's "To:" field, so the guest's NUMBER is copied
+  // first — paste it into "To:" (Trey, Nov 30, 2026).
   async function shareWithMap() {
     setMapNote("");
     const file = mapFile();
-    try { await navigator.clipboard.writeText(plainMsg); } catch {}
+    try { await navigator.clipboard.writeText(plus); } catch {}
     try {
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], text: plainMsg });
@@ -160,8 +160,7 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
     }
   }
   // Copies the map as a picture, to paste into the guest's text thread.
-  async function copyMap() {
-    setMapNote("");
+  async function copyMapImage(): Promise<boolean> {
     try {
       const png = new Promise<Blob>((resolve, reject) => {
         const img = new Image();
@@ -175,10 +174,24 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
         img.src = "data:image/jpeg;base64," + HHV_MAP_JPEG_BASE64;
       });
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      setMapNote("Map copied — paste it into the guest's text.");
+      return true;
     } catch {
-      setMapNote("Couldn't copy the map on this device.");
+      return false;
     }
+  }
+  async function copyMap() {
+    setMapNote("");
+    setMapNote((await copyMapImage()) ? "Map copied — paste it into the guest's text." : "Couldn't copy the map on this device.");
+  }
+  // HHV guests (Trey, Nov 30, 2026): Text / WhatsApp first copy the map, then
+  // open the guest's own thread with the number AND the message already filled
+  // in. In the message box: tap → Paste → the map joins the text → send.
+  async function openWithMap(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    if (!hhv) return;              // everyone else: the link just opens as before
+    e.preventDefault();
+    const ok = await copyMapImage();
+    setMapNote(ok ? "Map copied — in the message box tap, Paste, then send." : "Couldn't copy the map — send it separately.");
+    window.location.href = href;
   }
 
   async function copy() {
@@ -257,11 +270,25 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
           )}
           {/* "?&body=" works on both iPhone and Android Messages. */}
           <Tick block>
-            <a role="menuitem" className={item} href={`sms:${plus}?&body=${msg}`}>💬 Text (SMS)</a>
+            <a
+              role="menuitem"
+              className={item}
+              href={`sms:${plus}?&body=${msg}`}
+              onClick={(e) => openWithMap(e, `sms:${plus}?&body=${msg}`)}
+            >
+              💬 Text (SMS){hhv ? " + map" : ""}
+            </a>
           </Tick>
           <Tick block>
-            <a role="menuitem" className={item} href={`https://wa.me/${intl}?text=${msg}`} target="_blank" rel="noopener noreferrer">
-              🟢 WhatsApp
+            <a
+              role="menuitem"
+              className={item}
+              href={`https://wa.me/${intl}?text=${msg}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => openWithMap(e, `https://wa.me/${intl}?text=${msg}`)}
+            >
+              🟢 WhatsApp{hhv ? " + map" : ""}
             </a>
           </Tick>
           {hhv && (
