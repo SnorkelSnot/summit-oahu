@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Tick from "./Tick";
+import { HHV_MAP_JPEG_BASE64 } from "./hhvMap";
 
 /**
  * Tap a guest's phone number on /admin -> Text / WhatsApp / Call / Copy
@@ -31,10 +32,50 @@ function shortHotel(h?: string): string {
  */
 export type Guide = "Trey" | "Nikki";
 
-function nightBeforeMessage(guide: Guide, first: string, hotel: string, time: string): string {
+/**
+ * Hilton Hawaiian Village guests are picked up at one spot, the Grand Islander
+ * bus depot (1st floor, Paoa Pl side), not at their own tower (Trey, Nov 30,
+ * 2026). Matches the resort and its towers, but NOT the separate Hilton Waikiki
+ * Beach / Hilton Garden Inn. A text link can't carry a picture, so the menu
+ * attaches the map (built into the admin app, not on the website) through the
+ * phone's share sheet, or copies it to paste into the thread (Trey: no links
+ * for guests).
+ */
+export function isHHV(hotel?: string): boolean {
+  const h = String(hotel || "").toLowerCase();
+  return (
+    /hilton hawaiian village|\bhhv\b/.test(h) ||
+    /\b(tapa|rainbow|ali'?i|alii|kalia|diamond ?head|lagoon) tower\b/.test(h) && /hilton|hawaiian village/.test(h) ||
+    /grand islander|grand waikikian|lagoon tower by hilton/.test(h)
+  );
+}
+const HHV_SPOT = "the Grand Islander Bus Depot (1st floor) at the Hilton Hawaiian Village";
+
+function nightBeforeMessage(guide: Guide, first: string, hotel: string, time: string, hhv = false): string {
   const h = hotel || "[hotel name]";
   const t = time.trim() || "[time]";
   const hi = `Aloha, ${first || "there"}!\n\n`;
+  if (guide === "Nikki" && hhv) {
+    const nt = /\b[ap]\.?m\.?$/i.test(t) ? t : `${t} AM`;
+    return (
+      hi +
+      `This is Nikki from Summit Oahu Tours. I’ll be your tour guide tomorrow.\n` +
+      `I’ll meet you at ${HHV_SPOT} at ${nt} for your Circle Island Tour.\n\n` +
+      `Cash is preferred for lunch (~$20/person), but they will accept a credit/debit card with a photo ID. ` +
+      `Let me know if you have any other questions, otherwise I will see you in the morning!🌴\n\n` +
+      `Mahalo!`
+    );
+  }
+  if (hhv) {
+    return (
+      hi +
+      `This is Trey with Summit O'ahu. I'll be your guide on your journey around this beautiful island tomorrow. ` +
+      `I will pick you up at ${HHV_SPOT} at ${t} tomorrow morning.\n\n` +
+      `Cash is preferred for lunch (~$20/person), but they will accept a credit/debit card with a photo ID. ` +
+      `Let me know if you have any other questions, otherwise I will see you in the morning!\n\n` +
+      `Mahalo!`
+    );
+  }
   if (guide === "Nikki") {
     // Nikki's own wording (Oct 31, 2026). Her time always reads "… AM":
     // "6:15" becomes "6:15 AM"; a time already typed with AM/PM is left alone.
@@ -91,7 +132,54 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
 
   const plus = "+" + intl;
   const first = (name || "").split(" ")[0];
-  const msg = encodeURIComponent(nightBeforeMessage(guide, first, shortHotel(hotel), time));
+  const hhv = isHHV(hotel);
+  const plainMsg = nightBeforeMessage(guide, first, shortHotel(hotel), time, hhv);
+  const msg = encodeURIComponent(plainMsg);
+  const [mapNote, setMapNote] = useState("");
+
+  function mapFile(): File {
+    const bin = atob(HHV_MAP_JPEG_BASE64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], "HHV-pickup-Grand-Islander-bus-depot.jpg", { type: "image/jpeg" });
+  }
+  // Message + map in one go, through the phone's share sheet (pick Messages or
+  // WhatsApp, then the guest). The text is also copied, because some apps drop
+  // the text when a photo comes along.
+  async function shareWithMap() {
+    setMapNote("");
+    const file = mapFile();
+    try { await navigator.clipboard.writeText(plainMsg); } catch {}
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: plainMsg });
+        return;
+      }
+      setMapNote("This phone can't share photos from here — use Copy map instead.");
+    } catch (e) {
+      if ((e as Error)?.name !== "AbortError") setMapNote("Couldn't open the share sheet — use Copy map instead.");
+    }
+  }
+  // Copies the map as a picture, to paste into the guest's text thread.
+  async function copyMap() {
+    setMapNote("");
+    try {
+      const png = new Promise<Blob>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext("2d")!.drawImage(img, 0, 0);
+          c.toBlob((b) => (b ? resolve(b) : reject(new Error("no image"))), "image/png");
+        };
+        img.onerror = reject;
+        img.src = "data:image/jpeg;base64," + HHV_MAP_JPEG_BASE64;
+      });
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      setMapNote("Map copied — paste it into the guest's text.");
+    } catch {
+      setMapNote("Couldn't copy the map on this device.");
+    }
+  }
 
   async function copy() {
     try {
@@ -162,6 +250,11 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
               className="mt-1 w-full rounded-md border border-sand-300 px-2 py-1 text-sm focus:border-palm-500 outline-none"
             />
           </span>
+          {hhv && (
+            <span className="block mx-3 mt-1 mb-1 rounded-md bg-gold-100 px-2 py-1 text-[11px] font-semibold text-palm-900">
+              Hilton Hawaiian Village — message says Grand Islander Bus Depot
+            </span>
+          )}
           {/* "?&body=" works on both iPhone and Android Messages. */}
           <Tick block>
             <a role="menuitem" className={item} href={`sms:${plus}?&body=${msg}`}>💬 Text (SMS)</a>
@@ -171,6 +264,21 @@ export default function PhoneActions({ phone, name, hotel }: { phone: string; na
               🟢 WhatsApp
             </a>
           </Tick>
+          {hhv && (
+            <>
+              <Tick block>
+                <button role="menuitem" type="button" className={item} onClick={shareWithMap}>
+                  📤 Share text + map
+                </button>
+              </Tick>
+              <Tick block>
+                <button role="menuitem" type="button" className={item} onClick={copyMap}>
+                  🗺️ Copy map
+                </button>
+              </Tick>
+              {mapNote && <span className="block px-3 py-1 text-[11px] text-lava-500">{mapNote}</span>}
+            </>
+          )}
           <Tick block>
             <a role="menuitem" className={item} href={`tel:${plus}`}>📞 Call</a>
           </Tick>
