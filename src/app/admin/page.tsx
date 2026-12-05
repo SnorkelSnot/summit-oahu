@@ -463,18 +463,33 @@ export default function AdminPage() {
                   </h3>
 
                   <div className="space-y-3 mb-6 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-lava-500">Private Tour</span>
-                      <span
-                        className={
-                          selectedDay.privateBooked
-                            ? "text-palm-600 font-semibold"
-                            : "text-lava-400"
-                        }
-                      >
-                        {selectedDay.privateBooked ? "BOOKED" : "Available"}
-                      </span>
-                    </div>
+                    {(() => {
+                      // Private tour status (Dec 4, 2026, Trey): a private tour
+                      // needs a whole vehicle. Same rules as the website — the
+                      // van is out once any small-group seat is sold or it's
+                      // blocked; the Mercedes is out once a half-day or private
+                      // Mercedes is booked or it's blocked. Before this the line
+                      // only said BOOKED when a private tour itself was booked.
+                      const d = selectedDay;
+                      const bl = d.blocks || [];
+                      const vanOpen = !d.blocked && !bl.includes("van") && d.vanSeatsTaken === 0;
+                      const mercOpen = !d.blocked && !bl.includes("mercedes") && !d.mercedesBooked;
+                      const [label, tone] = d.privateBooked
+                        ? ["BOOKED", "text-palm-600 font-semibold"]
+                        : vanOpen && mercOpen
+                        ? ["Available (van or Mercedes)", "text-palm-600"]
+                        : vanOpen
+                        ? ["Van only (Mercedes taken)", "text-amber-700 font-semibold"]
+                        : mercOpen
+                        ? ["Mercedes only, up to 4 (van has guests)", "text-amber-700 font-semibold"]
+                        : ["Not available", "text-red-600 font-semibold"];
+                      return (
+                        <div className="flex justify-between gap-3">
+                          <span className="text-lava-500 shrink-0">Private Tour</span>
+                          <span className={`text-right ${tone}`}>{label}</span>
+                        </div>
+                      );
+                    })()}
                     <div className="flex justify-between">
                       <span className="text-lava-500">Van Seats</span>
                       <span className="font-semibold">
