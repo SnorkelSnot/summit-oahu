@@ -36,7 +36,7 @@ export function businessSchema() {
     image: `${SITE.url}/images/og-image.jpg`,
     telephone: SITE.phone,
     email: SITE.email,
-    priceRange: "$149–$2,199",
+    priceRange: "$156–$2,199",
     currenciesAccepted: "USD",
     address: {
       "@type": "PostalAddress",
@@ -177,11 +177,11 @@ function trip(
         price: t.price,
         priceCurrency: "USD",
         unitText: x.perPerson ? "per person" : "per tour",
-        valueAddedTaxIncluded: false,
+        valueAddedTaxIncluded: true,
       },
       availability: "https://schema.org/InStock",
       url: `${SITE.url}/book?tour=${t.id}`,
-      description: `${t.priceUnit} · ${t.groupSize} · Hawaii GET added at checkout`,
+      description: `${t.priceUnit} · ${t.groupSize} · Hawaii GET included`,
       seller: { "@id": BUSINESS_ID },
     },
   };

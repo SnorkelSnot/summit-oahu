@@ -18,6 +18,7 @@ import {
   HALF_DAY_RETURN,
   SMALL_GROUP_PRICE,
   isSeatTour,
+  priceIncludesTax,
 } from "@/lib/tours";
 import { DIAL_CODES, dialFor, joinPhone, phoneLooksValid } from "@/lib/phone";
 import { suggestEmail } from "@/lib/emailCheck";
@@ -166,12 +167,17 @@ export default function BookingForm() {
 
   const price = getPrice();
 
-  // Hawaiʻi GET, Oʻahu pass-on rate — added on top of the fare and
+  // Hawaiʻi GET, Oʻahu pass-on rate — included in the fare and
   // separately stated per Tariff No. 1. Stripe applies the same 4.712%
   // at checkout (after any promo discount), so this preview matches.
+  // Every tour's price already includes GET (Dec 2026), so the GET line is shown as
+  // "included" and the total equals the price (Stripe's inclusive rate).
   const GET_RATE_PCT = 4.712;
-  const getTax = Math.round(price.amount * GET_RATE_PCT) / 100;
-  const totalWithGet = price.amount + getTax;
+  const taxIncluded = priceIncludesTax(form.tourType);
+  const getTax = taxIncluded
+    ? Math.round((price.amount * GET_RATE_PCT) / (100 + GET_RATE_PCT) * 100) / 100
+    : Math.round(price.amount * GET_RATE_PCT) / 100;
+  const totalWithGet = taxIncluded ? price.amount : price.amount + getTax;
   const fmt = (n: number) =>
     n.toLocaleString("en-US", {
       minimumFractionDigits: 2,
@@ -302,7 +308,7 @@ export default function BookingForm() {
               }`}
             >
               <div className="font-semibold text-palm-900">Circle Island Tour</div>
-              <div className="text-sm text-lava-500 mt-1">$149/person · Small Group Van</div>
+              <div className="text-sm text-lava-500 mt-1">${SMALL_GROUP_PRICE}/person (tax incl.) · Small Group Van</div>
               <div className="text-xs text-gold-600 mt-2 font-medium">6:15am pickup · Back for happy hour!</div>
             </button>
           )}
@@ -703,8 +709,10 @@ export default function BookingForm() {
             <span className="text-lava-600 text-sm">${price.amount.toLocaleString()}</span>
           </div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-lava-600 text-sm">{L("Hawaiʻi GET (%4,712)", "Hawaiʻi GET (4.712%)")}</span>
-            <span className="text-lava-600 text-sm">${fmt(getTax)}</span>
+            <span className="text-lava-600 text-sm">{taxIncluded
+                ? L("Hawaiʻi GET dahil (%4,712)", "Includes Hawaiʻi GET (4.712%)")
+                : L("Hawaiʻi GET (%4,712)", "Hawaiʻi GET (4.712%)")}</span>
+            <span className="text-lava-600 text-sm">{taxIncluded ? "incl. " : ""}${fmt(getTax)}</span>
           </div>
           <div className="border-t border-sand-300 mt-4 pt-4 flex items-center justify-between">
             <span className="font-display text-lg font-bold text-palm-900">{L("Toplam", "Total")}</span>

@@ -14,7 +14,7 @@ import {
 export const metadata = pageMeta({
   path: "/half-day-itinerary",
   title: "Half-Day Oahu Tour from Waikiki — Diamond Head, Windward Coast & Pali Lookout",
-  description: `A morning tour of Oahu's southeast coast and windward side from Waikiki: Diamond Head, Leonard's Malasadas, Halona Blowhole, Makapuu, Waimanalo, a Kualoa macadamia nut farm and the Pali Lookout. $${HALF_DAY_PRICE} per person, up to ${HALF_DAY_MAX_SEATS} guests, ${HALF_DAY_PICKUP} pickup, back by 12:30pm.`,
+  description: `A morning tour of Oahu's southeast coast and windward side from Waikiki: Diamond Head, Leonard's Malasadas, Halona Blowhole, Makapuu, Waimanalo, a Kualoa macadamia nut farm and the Pali Lookout. $${HALF_DAY_PRICE} per person, tax included, up to ${HALF_DAY_MAX_SEATS} guests, ${HALF_DAY_PICKUP} pickup, back by 12:30pm.`,
 });
 
 export default function HalfDayItineraryPage() {
@@ -31,7 +31,7 @@ export default function HalfDayItineraryPage() {
         <div className="max-w-3xl mx-auto text-center">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10 text-left">
             {[
-              ["Price", `$${HALF_DAY_PRICE} per person`],
+              ["Price", `$${HALF_DAY_PRICE} per person, Hawaii GET included`],
               ["Group size", `Up to ${HALF_DAY_MAX_SEATS} guests`],
               ["Pickup", `${HALF_DAY_PICKUP}, Waikīkī hotels`],
               ["Back in Waikīkī", HALF_DAY_RETURN],
@@ -46,7 +46,7 @@ export default function HalfDayItineraryPage() {
             Book the Half-Day Tour
           </Link>
           <p className="text-sand-400/60 text-xs mt-4">
-            Hawai&#699;i GET added at checkout. Food and drinks not included.
+            Price includes Hawai&#699;i GET. Food and drinks not included.
           </p>
         </div>
       </div>

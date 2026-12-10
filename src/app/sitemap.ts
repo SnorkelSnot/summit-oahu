@@ -8,17 +8,17 @@ import { SITE } from "@/lib/site";
  * page's words, prices or photos, bump its date here.
  */
 const UPDATED = {
-  home: "2026-11-12",
-  book: "2026-11-12",
-  halfDay: "2026-11-12",
-  private: "2026-11-12",
+  home: "2026-12-10",
+  book: "2026-12-10",
+  halfDay: "2026-12-10",
+  private: "2026-12-10",
   testimonials: "2026-11-12",
   honeymoon: "2026-11-12",
   legal: "2026-11-12",
-  circleIsland: "2026-11-12",
-  turkishGuide: "2026-11-12",
-  pickup: "2026-11-12",
-  about: "2026-11-12",
+  circleIsland: "2026-12-10",
+  turkishGuide: "2026-12-10",
+  pickup: "2026-12-10",
+  about: "2026-12-10",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

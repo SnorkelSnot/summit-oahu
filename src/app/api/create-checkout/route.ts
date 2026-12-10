@@ -9,38 +9,43 @@ import {
   HALF_DAY_NAME,
   VALID_TOUR_TYPES,
   isSeatTour,
+  priceIncludesTax,
 } from "@/lib/tours";
 
 // Hawaiʻi GET — Oʻahu maximum pass-on rate (4.712%). Tariff No. 1, Rule 2:
 // fares do not include the general excise tax; it is added to the fare and
 // separately stated. Stripe applies the rate AFTER any promo discount, so
 // tax is always computed on what the guest actually pays for the fare.
-// The tax-rate object is created in Stripe once and reused (found by
+// The tax-rate objects are created in Stripe once and reused (found by
 // metadata), so no Dashboard setup or env var is needed.
+// Dec 2026: the small-group price ($156) INCLUDES GET, so it uses a second,
+// "inclusive" rate — Stripe still shows the GET line, inside the $156.
 const GET_METADATA_KEY = "summit_get_oahu";
-let cachedGetTaxRateId: string | null = null;
+const GET_INCL_METADATA_KEY = "summit_get_oahu_incl";
+const cachedGetTaxRateIds: Record<string, string> = {};
 
-async function getOahuGetTaxRateId(): Promise<string> {
-  if (cachedGetTaxRateId) return cachedGetTaxRateId;
+async function getOahuGetTaxRateId(inclusive = false): Promise<string> {
+  const key = inclusive ? GET_INCL_METADATA_KEY : GET_METADATA_KEY;
+  if (cachedGetTaxRateIds[key]) return cachedGetTaxRateIds[key];
   const existing = await stripe.taxRates.list({ active: true, limit: 100 });
   const found = existing.data.find(
-    (r) => r.metadata?.[GET_METADATA_KEY] === "yes"
+    (r) => r.metadata?.[key] === "yes" && r.inclusive === inclusive
   );
   if (found) {
-    cachedGetTaxRateId = found.id;
+    cachedGetTaxRateIds[key] = found.id;
     return found.id;
   }
   const created = await stripe.taxRates.create({
     display_name: "Hawaiʻi GET",
     percentage: 4.712,
-    inclusive: false,
+    inclusive,
     country: "US",
     state: "HI",
     description:
       "Hawaii General Excise Tax, Oahu rate",
-    metadata: { [GET_METADATA_KEY]: "yes" },
+    metadata: { [key]: "yes" },
   });
-  cachedGetTaxRateId = created.id;
+  cachedGetTaxRateIds[key] = created.id;
   return created.id;
 }
 
@@ -237,8 +242,9 @@ export async function POST(request: NextRequest) {
       }
     );
 
-    // GET is added on top of the fare and separately stated (Tariff Rule 2)
-    const getTaxRateId = await getOahuGetTaxRateId();
+    // GET is separately stated (Tariff Rule 2), shown inside the price —
+    // every tour is tax included since Dec 10, 2026.
+    const getTaxRateId = await getOahuGetTaxRateId(priceIncludesTax(tourType));
 
     // Create Stripe Checkout Session
     const session = await stripe.checkout.sessions.create({

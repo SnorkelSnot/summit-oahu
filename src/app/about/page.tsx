@@ -73,7 +73,7 @@ export default function AboutPage() {
           </p>
         </InfoSection>
 
-        <BookCta href="/book" label="Book Your Tour" note="Hawai&#699;i GET added at checkout. Food and drinks not included." />
+        <BookCta href="/book" label="Book Your Tour" note="All prices include Hawai&#699;i GET. Food and drinks not included." />
       </div>
 
       <Footer hideCta />

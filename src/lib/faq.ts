@@ -35,7 +35,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How much does the tour cost?",
-    a: "The full-day small-group circle island tour is $149 per person, and the Half-Day Island Tour is $179 per person. Private tours are $1,299 for up to four guests in a Mercedes GLC 300, or $2,199 for up to 13 guests in a private passenger van. Hawaii General Excise Tax is added at checkout. Food and drinks are not included.",
+    a: "The full-day small-group circle island tour is $156 per person and the Half-Day Island Tour is $179 per person. Private tours are $1,299 for up to four guests in a Mercedes GLC 300, or $2,199 for up to 13 guests in a private passenger van. All prices include Hawaii General Excise Tax, so nothing is added at checkout. Food and drinks are not included.",
   },
   {
     q: "How big are the groups? Can I book as a solo traveler or couple?",

@@ -70,7 +70,7 @@ export const TOURS = {
   smallGroup: {
     id: "small-group",
     name: "Oahu Circle Island Tour — Small Group",
-    price: 149,
+    price: 156, // Hawaii GET included — keep in step with SMALL_GROUP_PRICE
     priceUnit: "per person",
     groupSize: "1–13 guests",
     description:

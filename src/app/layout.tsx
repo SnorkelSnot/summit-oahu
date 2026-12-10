@@ -5,7 +5,7 @@ import JsonLd, { businessSchema, websiteSchema } from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
 
 const DESCRIPTION =
-  "Owner-guided circle island tours of Oahu from Waikiki. Full-day small-group tour $149 per person (1–13 guests), half-day tour $179 per person (up to 3 guests), or private tours from $1,299 — Diamond Head, Byodo-In Temple, the windward coast and the North Shore. Guided in English and Turkish.";
+  "Owner-guided circle island tours of Oahu from Waikiki. Full-day small-group tour $156 per person (1–13 guests), half-day tour $179 per person (up to 3 guests), or private tours from $1,299, tax included — Diamond Head, Byodo-In Temple, the windward coast and the North Shore. Guided in English and Turkish.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

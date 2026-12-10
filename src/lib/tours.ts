@@ -23,19 +23,30 @@ export type TourType = "private" | "small-group" | "half-day";
 import { TOUR_START, clockLabel } from "./bookingCutoff";
 export { TOUR_START };
 
-export const SMALL_GROUP_PRICE = 149; // per person
+// $156 per person, Hawaii GET INCLUDED (Trey, Dec 10 2026). Inside the $156
+// the fare is $148.98 and GET (4.712%) is $7.02 — the old $149 + GET, rounded
+// to a whole number. Stripe shows the GET line inside the total.
+// Same day: EVERY tour is now tax included at its existing number — half-day
+// $179, private Mercedes $1,299, private van $2,199 (Trey). Stripe uses an
+// inclusive 4.712% rate, so GET is shown inside each total, never added on.
+export const SMALL_GROUP_PRICE = 156; // per person, tax included
+
+/** True when the advertised price already includes Hawaii GET (all tours, Dec 2026). */
+export function priceIncludesTax(_t: string): boolean {
+  return true;
+}
 export const SMALL_GROUP_MAX_SEATS = 13;
 export const SMALL_GROUP_PICKUP_FROM = "6:15am"; // hotel pickups begin; see faq.ts
 
 // $179 is Trey's working figure (Oct 13, 2026) — NOT YET IN THE TARIFF.
-export const HALF_DAY_PRICE = 179; // per person
+export const HALF_DAY_PRICE = 179; // per person, tax included
 export const HALF_DAY_MAX_SEATS = 3;
 export const HALF_DAY_NAME = "Half-Day Island Tour";
 export const HALF_DAY_PICKUP = clockLabel(TOUR_START["half-day"]); // "7:45am"
 export const HALF_DAY_RETURN = "12:00–12:30pm";
 
-export const PRIVATE_MERCEDES_PRICE = 1299;
-export const PRIVATE_VAN_PRICE = 2199;
+export const PRIVATE_MERCEDES_PRICE = 1299; // tax included
+export const PRIVATE_VAN_PRICE = 2199; // tax included
 
 /** Tours sold by the seat (Waikiki pickups only, no Ko Olina / North Shore). */
 export function isSeatTour(t: string): t is "small-group" | "half-day" {

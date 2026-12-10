@@ -14,7 +14,7 @@ import {
 export const metadata = pageMeta({
   path: "/book",
   title: "Book an Oahu Circle Island Tour",
-  description: `Book the Summit Oahu circle island tour online with live availability: small group $${SMALL_GROUP_PRICE} per person (1–${SMALL_GROUP_MAX_SEATS} guests), private Mercedes $${PRIVATE_MERCEDES_PRICE.toLocaleString("en-US")}, private van $${PRIVATE_VAN_PRICE.toLocaleString("en-US")}. Waikiki hotel pickup.`,
+  description: `Book the Summit Oahu circle island tour online with live availability: small group $${SMALL_GROUP_PRICE} per person (1–${SMALL_GROUP_MAX_SEATS} guests), private Mercedes $${PRIVATE_MERCEDES_PRICE.toLocaleString("en-US")}, private van $${PRIVATE_VAN_PRICE.toLocaleString("en-US")}, all tax included. Waikiki hotel pickup.`,
 });
 
 export default function BookPage({

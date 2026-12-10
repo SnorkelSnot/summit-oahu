@@ -11,7 +11,7 @@ import { SMALL_GROUP_MAX_SEATS, SMALL_GROUP_PICKUP_FROM, SMALL_GROUP_PRICE } fro
 export const metadata = pageMeta({
   path: "/circle-island-tour",
   title: "Oahu Small-Group Circle Island Tour from Waikiki",
-  description: `Full-day small-group circle island tour of Oahu from Waikiki: $${SMALL_GROUP_PRICE} per person, 1–${SMALL_GROUP_MAX_SEATS} guests, hotel pickup from ${SMALL_GROUP_PICKUP_FROM}, ${FULL_DAY_DURATION}. Diamond Head, Byodo-In Temple, the North Shore and Dole Plantation, guided live by the owners.`,
+  description: `Full-day small-group circle island tour of Oahu from Waikiki: $${SMALL_GROUP_PRICE} per person, tax included, 1–${SMALL_GROUP_MAX_SEATS} guests, hotel pickup from ${SMALL_GROUP_PICKUP_FROM}, ${FULL_DAY_DURATION}. Diamond Head, Byodo-In Temple, the North Shore and Dole Plantation, guided live by the owners.`,
 });
 
 const QA = [
@@ -38,7 +38,7 @@ export default function CircleIslandTourPage() {
         <div className="max-w-4xl mx-auto mt-10">
           <FactGrid
             facts={[
-              ["Price", `$${SMALL_GROUP_PRICE} per person plus Hawaii GET`],
+              ["Price", `$${SMALL_GROUP_PRICE} per person, Hawaii GET included`],
               ["Group size", `1–${SMALL_GROUP_MAX_SEATS} guests`],
               ["Pickup", `Waikīkī hotels from ${SMALL_GROUP_PICKUP_FROM}`],
               [
@@ -84,7 +84,7 @@ export default function CircleIslandTourPage() {
         <BookCta
           href="/book?tour=small-group"
           label="Book Your Seat"
-          note="Hawai&#699;i GET added at checkout. Food and drinks not included."
+          note="All prices include Hawai&#699;i GET. Food and drinks not included."
         />
       </div>
 

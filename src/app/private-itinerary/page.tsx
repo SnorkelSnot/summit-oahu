@@ -9,7 +9,7 @@ import { PRIVATE_MERCEDES_PRICE, PRIVATE_VAN_PRICE } from "@/lib/tours";
 export const metadata = pageMeta({
   path: "/private-itinerary",
   title: "Private Oahu Circle Island Tour from Waikiki — Mercedes or Passenger Van",
-  description: `Private circle island tours of Oahu from Waikiki, Ko Olina or Turtle Bay: Mercedes GLC 300 for 1–4 guests, $${PRIVATE_MERCEDES_PRICE.toLocaleString("en-US")} per tour, or a passenger van for up to 13 guests, $${PRIVATE_VAN_PRICE.toLocaleString("en-US")} per tour. You choose the departure time. Available in English or Turkish.`,
+  description: `Private circle island tours of Oahu from Waikiki, Ko Olina or Turtle Bay: Mercedes GLC 300 for 1–4 guests, $${PRIVATE_MERCEDES_PRICE.toLocaleString("en-US")} per tour, or a passenger van for up to 13 guests, $${PRIVATE_VAN_PRICE.toLocaleString("en-US")} per tour, tax included. You choose the departure time. Available in English or Turkish.`,
 });
 
 export default function PrivateItineraryPage() {
@@ -46,7 +46,7 @@ export default function PrivateItineraryPage() {
             Book Your Private Tour
           </Link>
           <p className="text-sand-400/60 text-xs mt-4">
-            Hawai&#699;i GET added at checkout. Food and drinks not included. Private tours: full refund with 7
+            Prices include Hawai&#699;i GET. Food and drinks not included. Private tours: full refund with 7
             days&apos; notice (see{" "}
             <Link href="/cancellation" className="underline underline-offset-2 hover:text-sand-300">
               Cancellation Policy

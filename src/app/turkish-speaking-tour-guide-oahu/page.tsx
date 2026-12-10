@@ -13,7 +13,7 @@ export const metadata = pageMeta({
   path: "/turkish-speaking-tour-guide-oahu",
   languages: { en: "/turkish-speaking-tour-guide-oahu", tr: "/honeymoon" },
   title: "Turkish-Speaking Tour Guide on Oahu, Hawaii",
-  description: `Nikki guides private circle island tours of Oahu in Turkish (Türkçe), which is rare on Oahu. Mercedes GLC 300 for 1–4 guests, ${money(PRIVATE_MERCEDES_PRICE)} per tour, or a passenger van for up to 13 guests, ${money(PRIVATE_VAN_PRICE)} per tour. Pickup in Waikiki, Ko Olina or Turtle Bay.`,
+  description: `Nikki guides private circle island tours of Oahu in Turkish (Türkçe), which is rare on Oahu. Mercedes GLC 300 for 1–4 guests, ${money(PRIVATE_MERCEDES_PRICE)} per tour, or a passenger van for up to 13 guests, ${money(PRIVATE_VAN_PRICE)} per tour, tax included. Pickup in Waikiki, Ko Olina or Turtle Bay.`,
 });
 
 export default function TurkishGuidePage() {
@@ -76,7 +76,7 @@ export default function TurkishGuidePage() {
         <InfoSection heading="Price and policies">
           <p>
             The Mercedes GLC 300 tour is {money(PRIVATE_MERCEDES_PRICE)} for 1–4 guests and the passenger van tour is{" "}
-            {money(PRIVATE_VAN_PRICE)} for up to 13 guests. Hawaii General Excise Tax is added at checkout. Food and drinks
+            {money(PRIVATE_VAN_PRICE)} for up to 13 guests. Prices include Hawaii General Excise Tax. Food and drinks
             are not included. Private tours need 7 days&apos; notice for a full refund; see the{" "}
             <TextLink href="/cancellation">Cancellation Policy</TextLink>.
           </p>
@@ -93,7 +93,7 @@ export default function TurkishGuidePage() {
         <BookCta
           href="/book?tour=private"
           label="Book a Private Tour"
-          note="Hawai&#699;i GET added at checkout. Food and drinks not included."
+          note="All prices include Hawai&#699;i GET. Food and drinks not included."
         />
       </div>
 

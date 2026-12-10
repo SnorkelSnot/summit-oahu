@@ -7,6 +7,7 @@ import {
   HALF_DAY_NAME,
   HALF_DAY_PICKUP,
   HALF_DAY_PRICE,
+  SMALL_GROUP_PRICE,
 } from "@/lib/tours";
 
 
@@ -15,8 +16,8 @@ const tours = [
     id: "small-group",
     title: "Circle Island Tour",
     subtitle: "Small Group \u00b7 Passenger Van",
-    price: "$149",
-    priceNote: "per person \u00b7 1\u201313 guests",
+    price: `$${SMALL_GROUP_PRICE}`,
+    priceNote: "per person, tax included \u00b7 1\u201313 guests",
     image: "/images/tour-circle-v2.jpg",
     features: [
       "Small group experience (1\u201313 guests)",
@@ -36,7 +37,7 @@ const tours = [
     title: HALF_DAY_NAME,
     subtitle: "Super Small Group \u00b7 Mercedes SUV",
     price: `$${HALF_DAY_PRICE}`,
-    priceNote: `per person \u00b7 up to ${HALF_DAY_MAX_SEATS} guests`,
+    priceNote: `per person, tax included \u00b7 up to ${HALF_DAY_MAX_SEATS} guests`,
     image: "/images/tour-half-v2.jpg",
     features: [
       `Never more than ${HALF_DAY_MAX_SEATS} guests`,
@@ -56,7 +57,7 @@ const tours = [
     title: "Private Tour",
     subtitle: "Your Group \u00b7 Your Schedule",
     price: "From $1,299",
-    priceNote: "",
+    priceNote: "per tour, tax included",
     image: "/images/tour-private-v2.jpg",
     features: [
       "Exclusive tour for your group only",
